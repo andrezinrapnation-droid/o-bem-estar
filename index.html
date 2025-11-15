@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz do Bem-Estar Diário</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .question {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            background-color: #f5f7ff;
+            border: 2px solid #e0e7ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            background-color: #e0e7ff;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background-color: #2575fc;
+            color: white;
+            border-color: #2575fc;
+        }
+        
+        button {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            display: none;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .result-positive {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+        
+        .result-neutral {
+            background-color: #fff3e0;
+            border: 2px solid #ff9800;
+        }
+        
+        .result-negative {
+            background-color: #ffebee;
+            border: 2px solid #f44336;
+        }
+        
+        .result-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        
+        .result-message {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e7ff;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .question-counter {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz do Bem-Estar</h1>
+        <p class="subtitle">Responda as perguntas sobre seu dia e descubra como você está</p>
+        
+        <div class="question-counter" id="question-counter">Pergunta 1 de 5</div>
+        <div class="progress-bar">
+            <div class="progress" id="progress" style="width: 20%"></div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <!-- As perguntas serão inseridas aqui pelo JavaScript -->
+        </div>
+        
+        <button id="next-btn" onclick="nextQuestion()" disabled>Próxima Pergunta</button>
+        
+        <div class="result-container" id="result-container">
+            <!-- O resultado será inserido aqui pelo JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Perguntas do quiz
+        const questions = [
+            {
+                question: "Como você está se sentindo hoje?",
+                options: [
+                    { text: "Muito bem, feliz e energizado", value: 2 },
+                    { text: "Bem, mas um pouco cansado", value: 1 },
+                    { text: "Mais ou menos, sem muita energia", value: 0 },
+                    { text: "Mal, estou desanimado", value: -1 },
+                    { text: "Muito mal, estou esgotado", value: -2 }
+                ]
+            },
+            {
+                question: "Como foi sua noite de sono?",
+                options: [
+                    { text: "Dormi muito bem e acordei descansado", value: 2 },
+                    { text: "Dormi bem, mas poderia ter dormido mais", value: 1 },
+                    { text: "Dormi o suficiente, mas não muito bem", value: 0 },
+                    { text: "Dormi mal, acordei várias vezes", value: -1 },
+                    { text: "Quase não dormi", value: -2 }
+                ]
+            },
+            {
+                question: "Como está sua alimentação hoje?",
+                options: [
+                    { text: "Estou me alimentando muito bem e de forma saudável", value: 2 },
+                    { text: "Estou me alimentando bem, mas com algumas escolhas não tão saudáveis", value: 1 },
+                    { text: "Estou comendo normalmente, sem muita atenção", value: 0 },
+                    { text: "Estou comendo mal, sem horários regulares", value: -1 },
+                    { text: "Quase não estou me alimentando", value: -2 }
+                ]
+            },
+            {
+                question: "Como está sua produtividade hoje?",
+                options: [
+                    { text: "Muito produtivo, consegui fazer tudo que planejei", value: 2 },
+                    { text: "Produtivo, mas poderia ter feito mais", value: 1 },
+                    { text: "Mais ou menos, fiz algumas coisas", value: 0 },
+                    { text: "Pouco produtivo, quase não fiz nada", value: -1 },
+                    { text: "Totalmente improdutivo", value: -2 }
+                ]
+            },
+            {
+                question: "Como estão suas interações sociais hoje?",
+                options: [
+                    { text: "Excelentes, tive boas conversas e me senti conectado", value: 2 },
+                    { text: "Boas, interagi com pessoas mas sem muita profundidade", value: 1 },
+                    { text: "Normais, interações superficiais", value: 0 },
+                    { text: "Poucas interações, me senti um pouco isolado", value: -1 },
+                    { text: "Nenhuma interação significativa, me senti muito sozinho", value: -2 }
+                ]
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        
+        // Inicializa o quiz
+        function initQuiz() {
+            showQuestion();
+        }
+        
+        // Mostra a pergunta atual
+        function showQuestion() {
+            const questionContainer = document.getElementById('question-container');
+            const questionCounter = document.getElementById('question-counter');
+            const progress = document.getElementById('progress');
+            
+            questionCounter.textContent = `Pergunta ${currentQuestion + 1} de ${questions.length}`;
+            progress.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            const currentQ = questions[currentQuestion];
+            
+            let optionsHTML = '';
+            currentQ.options.forEach((option, index) => {
+                optionsHTML += `
+                    <div class="option" onclick="selectOption(${index})">
+                        ${option.text}
+                    </div>
+                `;
+            });
+            
+            questionContainer.innerHTML = `
+                <div class="question">${currentQ.question}</div>
+                <div class="options">${optionsHTML}</div>
+            `;
+            
+            // Desabilita o botão de próxima pergunta até que uma opção seja selecionada
+            document.getElementById('next-btn').disabled = true;
+        }
+        
+        // Seleciona uma opção
+        function selectOption(optionIndex) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            // Habilita o botão de próxima pergunta
+            document.getElementById('next-btn').disabled = false;
+            
+            // Armazena a resposta
+            userAnswers[currentQuestion] = optionIndex;
+        }
+        
+        // Avança para a próxima pergunta ou mostra o resultado
+        function nextQuestion() {
+            // Calcula a pontuação da pergunta atual
+            const selectedOptionIndex = userAnswers[currentQuestion];
+            const selectedOptionValue = questions[currentQuestion].options[selectedOptionIndex].value;
+            score += selectedOptionValue;
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+        
+        // Mostra o resultado final
+        function showResult() {
+            const questionContainer = document.getElementById('question-container');
+            const nextBtn = document.getElementById('next-btn');
+            const resultContainer = document.getElementById('result-container');
+            
+            questionContainer.style.display = 'none';
+            nextBtn.style.display = 'none';
+            
+            let resultHTML = '';
+            let resultClass = '';
+            let emoji = '';
+            let message = '';
+            let suggestion = '';
+            
+            if (score >= 6) {
+                resultClass = 'result-positive';
+                emoji = '😊';
+                message = 'Você está muito bem! Seu dia está sendo positivo e equilibrado.';
+                suggestion = 'Continue mantendo esses hábitos saudáveis!';
+            } else if (score >= 2) {
+                resultClass = 'result-positive';
+                emoji = '🙂';
+                message = 'Você está bem! Seu dia está positivo, mas há espaço para melhorias.';
+                suggestion = 'Tente incorporar mais atividades que te tragam prazer e bem-estar.';
+            } else if (score >= -2) {
+                resultClass = 'result-neutral';
+                emoji = '😐';
+                message = 'Seu dia está mais ou menos. Você não está mal, mas também não está no seu melhor.';
+                suggestion = 'Que tal fazer uma pausa, respirar fundo e fazer algo que você gosta?';
+            } else if (score >= -6) {
+                resultClass = 'result-negative';
+                emoji = '😔';
+                message = 'Você não está muito bem hoje. Pode estar enfrentando alguns desafios.';
+                suggestion = 'Considere conversar com alguém, fazer uma atividade relaxante ou descansar.';
+            } else {
+                resultClass = 'result-negative';
+                emoji = '😢';
+                message = 'Você está se sentindo muito mal hoje. É importante cuidar de si mesmo.';
+                suggestion = 'Procure apoio de amigos, familiares ou profissionais de saúde mental.';
+            }
+            
+            resultHTML = `
+                <div class="emoji">${emoji}</div>
+                <div class="result-title">Resultado do seu dia</div>
+                <div class="result-message">${message}</div>
+                <div class="result-message"><strong>Sugestão:</strong> ${suggestion}</div>
+            `;
+            
+            resultContainer.innerHTML = resultHTML;
+            resultContainer.className = `result-container ${resultClass}`;
+            resultContainer.style.display = 'block';
+            
+            // Adiciona botão para reiniciar o quiz
+            const restartBtn = document.createElement('button');
+            restartBtn.textContent = 'Fazer Novamente';
+            restartBtn.onclick = restartQuiz;
+            resultContainer.appendChild(restartBtn);
+        }
+        
+        // Reinicia o quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            
+            const questionContainer = document.getElementById('question-container');
+            const nextBtn = document.getElementById('next-btn');
+            const resultContainer = document.getElementById('result-container');
+            
+            questionContainer.style.display = 'block';
+            nextBtn.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            showQuestion();
+        }
+        
+        // Inicializa o quiz quando a página carrega
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
